@@ -1,0 +1,39 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import {COLLECTION_QUERY, getStorefrontContext, storefrontQuery} from '@/lib/shopify/storefront';
+import {getEnv} from '@/lib/env';
+import ProductItem from '@/components/ProductItem.astro';
+
+const {handle} = Astro.params;
+const ctx = getStorefrontContext(Astro.locals, getEnv(Astro.locals));
+const data = await storefrontQuery<any>(
+  COLLECTION_QUERY,
+  {
+    handle,
+    first: 48,
+    country: Astro.locals.locale.country,
+    language: Astro.locals.locale.language,
+  },
+  ctx,
+);
+const collection = data.collection;
+if (!collection) return Astro.redirect('/404');
+---
+
+<BaseLayout title={collection.title} locale={Astro.locals.locale} fullWidth>
+  <div class="p-4">
+    <h1 class="text-30 font-sans mb-2 uppercase">{collection.title}</h1>
+    {collection.description && (
+      <p class="collection-description mb-6 max-w-[600px]">{collection.description}</p>
+    )}
+  </div>
+  <div class="grid grid-cols-2 800:grid-cols-3 1200:grid-cols-4 gap-0">
+    {collection.products.nodes.map((product: any, i: number) => (
+      <ProductItem
+        product={product}
+        locale={Astro.locals.locale}
+        loading={i < 8 ? 'eager' : 'lazy'}
+      />
+    ))}
+  </div>
+</BaseLayout>

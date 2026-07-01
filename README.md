@@ -9,7 +9,8 @@ View the live [Sanity Market](https://sanity.market)
 
 This repository contains multiple interconnected systems:
 
-- **🌐 Frontend**: React Router-based Hydrogen storefront
+- **🌐 Frontend**: Astro storefront on Cloudflare (`apps/storefront`) — production target
+- **🌐 Legacy**: Hydrogen storefront (`web/`) — archived after cutover
 - **📝 Studio/CMS**: Sanity Studio for content management
 - **⚡ Functions**: Serverless functions for automation
 - **📱 Apps**: Custom Sanity SDK applications
@@ -19,7 +20,8 @@ This repository contains multiple interconnected systems:
 
 ```
 swag-store/
-├── web/                          # Hydrogen storefront (React Router)
+├── apps/storefront/              # Astro storefront (Cloudflare) — production
+├── web/                          # Legacy Hydrogen storefront (archived)
 ├── sanity/                       # Sanity Studio CMS
 ├── functions/                    # Sanity Functions (serverless)
 ├── sanity-apps/                  # Custom Sanity SDK Apps

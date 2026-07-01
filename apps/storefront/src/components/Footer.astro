@@ -1,0 +1,87 @@
+---
+import {localizedPath, type I18nLocale} from '@/lib/i18n';
+import CountrySelector from '@/components/CountrySelector';
+import Newsletter from '@/components/Newsletter';
+
+interface Props {
+  locale: I18nLocale;
+}
+
+const {locale} = Astro.props;
+
+const socials = [
+  {href: 'https://github.com/sanity-io', img: '/images/github.svg', alt: 'Follow Sanity on GitHub'},
+  {href: 'https://www.youtube.com/@sanity_io', img: '/images/youtube.svg', alt: 'Follow Sanity on YouTube'},
+  {href: 'https://www.linkedin.com/company/sanity-io', img: '/images/linkedin.svg', alt: 'Follow Sanity on LinkedIn'},
+  {href: 'https://bsky.app/profile/sanity.io', img: '/images/bluesky.svg', alt: 'Follow Sanity on Bluesky'},
+  {href: 'https://x.com/sanity_io', img: '/images/x.svg', alt: 'Follow Sanity on X (Twitter)'},
+  {href: 'https://www.sanity.io/feed/rss', img: '/images/rss.svg', alt: 'Subscribe to Sanity RSS feed'},
+  {href: 'https://snty.link/community', img: '/images/discord.svg', alt: 'Join Sanity Discord community'},
+];
+
+const footerLinks = [
+  {id: 'refund', title: 'Refund Policy', url: localizedPath(locale, '/policies/refund-policy')},
+  {id: 'terms', title: 'Terms of Service', url: localizedPath(locale, '/policies/terms-of-service')},
+  {id: 'privacy', title: 'Privacy Policy', url: 'https://www.sanity.io/legal/privacy', external: true},
+  {id: 'shopify-privacy', title: 'Shopify Privacy Policy', url: 'https://www.shopify.com/legal/privacy', external: true},
+];
+---
+
+<footer
+  class="py-1 relative z-20 800:py-0 bg-brand-liteblue h-[calc(100dvh-40px)] 800:h-screen 800:flex 800:flex-col 800:justify-between"
+>
+  <div class="h-[calc(100%-200px)] 800:h-full">
+    <div class="h-full flex justify-center items-center p-4">
+      <div
+        class="grid grid-cols-1 1200:grid-cols-3 items-center justify-between w-full gap-y-10 gap-4 max-w-[1200px] mx-auto"
+      >
+        <div class="flex flex-col 1200:flex-row items-center justify-between gap-4">
+          <a
+            href="https://sanity.io"
+            class="border inline-block rounded-[30px] border-black p-2 px-4 uppercase 800:hover:bg-black 800:hover:text-white"
+          >
+            Sanity.io
+          </a>
+          <ul class="flex items-center gap-3">
+            {socials.map((s) => (
+              <li>
+                <a class="800:hover:opacity-50 duration-300 inline-block" href={s.href}>
+                  <img src={s.img} alt={s.alt} />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div class="flex justify-center 800:my-10">
+          <img src="/images/footer-logo.svg" alt="Sanity logo" />
+        </div>
+        <div class="p-4">
+          <div class="flex flex-col text-center items-center gap-2 max-w-[340px] mx-auto">
+            <Newsletter client:visible />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <nav
+    class="footer-menu uppercase text-black p-[20px] flex flex-col 800:flex-row pb-2 800:pb-0 justify-between"
+    role="navigation"
+  >
+    <div class="flex flex-col 800:flex-row p-10 800:px-0 items-center gap-0 800:gap-12 800:py-[24px]">
+      {footerLinks.map((item) =>
+        item.external ? (
+          <a href={item.url} rel="noopener noreferrer" target="_blank" class="800:hover:underline">
+            {item.title}
+          </a>
+        ) : (
+          <a href={item.url} class="800:hover:underline">{item.title}</a>
+        ),
+      )}
+    </div>
+    <div class="flex justify-center 800:justify-end items-center gap-4">
+      <CountrySelector client:idle locale={locale} />
+      <span>Sanity &copy; {new Date().getFullYear()}</span>
+    </div>
+  </nav>
+</footer>

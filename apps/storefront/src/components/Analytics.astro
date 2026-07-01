@@ -1,0 +1,13 @@
+---
+const gtmId = import.meta.env.PUBLIC_GTM_ID;
+---
+
+{gtmId && (
+  <>
+    <script define:vars={{gtmId}}>
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+    </script>
+    <script async src={'https://www.googletagmanager.com/gtm.js?id=' + gtmId} />
+  </>
+)}

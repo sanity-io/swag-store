@@ -1,0 +1,44 @@
+---
+import '../styles/global.css';
+import {type I18nLocale} from '@/lib/i18n';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import Analytics from '@/components/Analytics.astro';
+import Cart from '@/components/cart/Cart';
+
+interface Props {
+  title?: string;
+  description?: string;
+  locale: I18nLocale;
+  fullWidth?: boolean;
+}
+
+const {title = 'Squigglemart', description, locale, fullWidth = false} = Astro.props;
+const mainWidth = fullWidth ? '800:w-full' : '800:w-2/3';
+---
+
+<!doctype html>
+<html lang={locale.language.toLowerCase()}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/png" href="/images/favicon.png" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    <Analytics />
+  </head>
+  <body class="font-mono text-black">
+    <div class="flex flex-wrap">
+      <main class={`w-full 800:min-h-screen bg-gray-100 relative ${mainWidth}`}>
+        <slot />
+      </main>
+      <div class="w-full relative flex flex-col sticky z-30 bottom-0">
+        <Header locale={locale} />
+        <Cart client:load />
+      </div>
+    </div>
+    <div class="relative z-20">
+      <Footer locale={locale} />
+    </div>
+  </body>
+</html>

@@ -1,0 +1,45 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import {createSanityClient} from '@/lib/sanity/client';
+import {SANITY_PRODUCT_QUERY} from '@/groq/queries';
+import {getStorefrontContext, PRODUCT_QUERY, storefrontQuery} from '@/lib/shopify/storefront';
+import {getEnv} from '@/lib/env';
+import ProductDetail from '@/components/product/ProductDetail';
+
+const {handle} = Astro.params;
+const env = getEnv(Astro.locals);
+const ctx = getStorefrontContext(Astro.locals, env);
+const preview = Astro.cookies.has('sanity-preview');
+
+const [shopify, sanity] = await Promise.all([
+  storefrontQuery<any>(
+    PRODUCT_QUERY,
+    {
+      handle,
+      country: Astro.locals.locale.country,
+      language: Astro.locals.locale.language,
+    },
+    ctx,
+  ),
+  createSanityClient(env, preview).fetch(SANITY_PRODUCT_QUERY, {handle}),
+]);
+
+const product = shopify.product;
+if (!product) return Astro.redirect('/404');
+
+const category = sanity?.category?.slug?.current ?? sanity?.category?.title ?? null;
+---
+
+<BaseLayout
+  title={`Sanity Market | ${product.title}`}
+  description={sanity?.seo?.description}
+  locale={Astro.locals.locale}
+>
+  <ProductDetail
+    client:load
+    product={product}
+    sanityBody={sanity?.body}
+    sanityImages={sanity?.images ?? []}
+    category={category}
+  />
+</BaseLayout>

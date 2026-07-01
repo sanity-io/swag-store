@@ -1,0 +1,5 @@
+{
+  "schema": "../../sanity/schema.json",
+  "path": "./src/**/*.{ts,tsx}",
+  "generates": "./src/sanity.generated.d.ts"
+}

@@ -3,14 +3,17 @@
   "scripts": {
     "dev": "npm-run-all --parallel dev:*",
     "dev:web": "npm run dev --workspace=web",
+    "dev:storefront": "pnpm --filter storefront dev",
     "dev:sanity": "npm run dev --workspace=sanity",
     "build": "npm-run-all build:*",
     "build:web": "npm run build --workspace=web",
+    "build:storefront": "pnpm --filter storefront build",
     "build:sanity": "npm run build --workspace=sanity"
   },
   "workspaces": [
     "sanity",
-    "web"
+    "web",
+    "apps/storefront"
   ],
   "devDependencies": {
     "@sanity/blueprints": "0.2.0",

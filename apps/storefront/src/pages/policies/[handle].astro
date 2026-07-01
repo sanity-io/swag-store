@@ -1,0 +1,61 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import {localizedPath} from '@/lib/i18n';
+import {getStorefrontContext, POLICY_QUERY, storefrontQuery} from '@/lib/shopify/storefront';
+import {getEnv} from '@/lib/env';
+
+const {handle} = Astro.params;
+
+type PolicyName =
+  | 'privacyPolicy'
+  | 'shippingPolicy'
+  | 'termsOfService'
+  | 'refundPolicy';
+
+const policyName = (handle ?? '').replace(/-([a-z])/g, (_, m1: string) =>
+  m1.toUpperCase(),
+) as PolicyName;
+
+const validPolicies: PolicyName[] = [
+  'privacyPolicy',
+  'shippingPolicy',
+  'termsOfService',
+  'refundPolicy',
+];
+
+if (!validPolicies.includes(policyName)) return Astro.redirect('/404');
+
+const ctx = getStorefrontContext(Astro.locals, getEnv(Astro.locals));
+const data = await storefrontQuery<any>(
+  POLICY_QUERY,
+  {
+    country: Astro.locals.locale.country,
+    language: Astro.locals.locale.language,
+    privacyPolicy: policyName === 'privacyPolicy',
+    shippingPolicy: policyName === 'shippingPolicy',
+    termsOfService: policyName === 'termsOfService',
+    refundPolicy: policyName === 'refundPolicy',
+  },
+  ctx,
+);
+
+const policy = data.shop?.[policyName];
+if (!policy) return Astro.redirect('/404');
+
+const home = localizedPath(Astro.locals.locale, '/');
+---
+
+<BaseLayout title={policy.title} locale={Astro.locals.locale} fullWidth>
+  <div class="bg-black text-white min-h-screen">
+    <a href={home} class="fixed text-white top-4 w-[60px] h-[60px] 800:w-[80px] 800:h-[80px] z-20 left-4">
+      <svg class="w-full h-full" width="50" height="50" viewBox="0 0 50 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M42.1875 25H7.8125" stroke="currentColor" stroke-width="3.125" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M21.875 10.9375L7.8125 25L21.875 39.0625" stroke="currentColor" stroke-width="3.125" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </a>
+    <div class="shopify-text pt-40 p-4 max-w-3xl">
+      <h1 class="font-sans my-4 text-18 800:text-30">{policy.title}</h1>
+      <div set:html={policy.body} />
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,184 @@
+@import 'tailwindcss';
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('/fonts/ibm-plex-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Waldenburg';
+  src: url('/fonts/waldenburg-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  --color-black: #000;
+  --color-white: #fff;
+  --color-gray: #dddddd;
+
+  --color-brand-yellow: #ffff00;
+  --color-brand-green: #3fea00;
+  --color-brand-blue: #0052ff;
+  --color-brand-red: #ff0000;
+  --color-brand-liteblue: #027ffd;
+  --color-brand-orange: #ff5500;
+
+  --text-14: 14px;
+  --text-16: 16px;
+  --text-18: 18px;
+  --text-24: 24px;
+  --text-30: 30px;
+  --text-56: 56px;
+
+  --breakpoint-100: 100px;
+  --breakpoint-200: 200px;
+  --breakpoint-300: 300px;
+  --breakpoint-400: 400px;
+  --breakpoint-500: 500px;
+  --breakpoint-600: 600px;
+  --breakpoint-700: 700px;
+  --breakpoint-800: 800px;
+  --breakpoint-900: 900px;
+  --breakpoint-1000: 1000px;
+  --breakpoint-1100: 1100px;
+  --breakpoint-1200: 1200px;
+  --breakpoint-1300: 1300px;
+  --breakpoint-1400: 1400px;
+  --breakpoint-1500: 1500px;
+  --breakpoint-1600: 1600px;
+  --breakpoint-1700: 1700px;
+  --font-mono: 'IBM Plex Mono', monospace;
+  --font-sans: 'Waldenburg', sans-serif;
+}
+
+:root {
+  --aside-width: 400px;
+  --grid-item-width: 355px;
+  --header-height: 40px;
+  --color-dark: #000;
+  --color-light: #fff;
+}
+
+html,
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 14px;
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+}
+
+.text-30,
+.text-52 {
+  letter-spacing: -2px;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+  padding: 0;
+}
+
+h1 {
+  margin-bottom: 2rem;
+  margin-top: 2rem;
+}
+
+h2 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.4;
+  margin-bottom: 1rem;
+}
+
+h4 {
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+p {
+  line-height: 1.4;
+}
+
+a {
+  color: #000;
+  text-decoration: none;
+}
+
+a:hover {
+  cursor: pointer;
+}
+
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+input {
+  border-radius: 4px;
+  border: 1px solid #000;
+  font-size: 1rem;
+  margin-bottom: 0.5rem;
+  margin-top: 0.25rem;
+  padding: 0.5rem;
+}
+
+form button {
+  width: 100%;
+}
+
+.grid-bg {
+  background-image: url(/images/grid-bg.png);
+  background-size: 5px;
+  background-repeat: repeat;
+}
+
+.glass-dark {
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  background-color: rgba(0, 0, 0, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.product-options-grid {
+  display: flex;
+  flex-wrap: wrap;
+  grid-gap: 0.75rem;
+}
+
+.product-option-label-swatch {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0.25rem 0;
+}
+
+.product-option-label-swatch img {
+  width: 100%;
+}
+
+.shopify-text p {
+  margin: 0.75rem 0;
+}
+
+.shopify-text a {
+  text-decoration: underline;
+}
+
+.shopify-text h2,
+.shopify-text h3 {
+  margin-top: 1.5rem;
+}

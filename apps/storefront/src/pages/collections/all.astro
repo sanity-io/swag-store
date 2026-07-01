@@ -1,0 +1,68 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import {localizedPath} from '@/lib/i18n';
+import {CATALOG_QUERY, getStorefrontContext, storefrontQuery} from '@/lib/shopify/storefront';
+import {getEnv} from '@/lib/env';
+import ProductItem from '@/components/ProductItem.astro';
+
+const ctx = getStorefrontContext(Astro.locals, getEnv(Astro.locals));
+const data = await storefrontQuery<any>(
+  CATALOG_QUERY,
+  {
+    first: 100,
+    country: Astro.locals.locale.country,
+    language: Astro.locals.locale.language,
+  },
+  ctx,
+);
+
+const allProducts: any[] = data.products?.nodes ?? [];
+const category = Astro.url.searchParams.get('category');
+
+const hasTag = (p: any, tag: string) =>
+  (p.tags ?? []).map((t: string) => t.toUpperCase()).includes(tag.toUpperCase());
+
+const filtered = category
+  ? allProducts.filter((p) => hasTag(p, category))
+  : allProducts;
+
+const count = (tag: string) => allProducts.filter((p) => hasTag(p, tag)).length;
+
+const filters = [
+  {label: 'All Products', key: null, count: allProducts.length},
+  {label: 'Hats', key: 'hats', count: count('Hats')},
+  {label: 'Clothing', key: 'clothing', count: count('Clothing')},
+  {label: 'Accessories', key: 'accessories', count: count('Accessories')},
+  {label: 'Goods', key: 'goods', count: count('Goods')},
+];
+const base = localizedPath(Astro.locals.locale, '/collections/all');
+---
+
+<BaseLayout title="Sanity Market | All Products" locale={Astro.locals.locale} fullWidth>
+  <div class="fixed top-0 left-0 w-full p-4 z-10 800:max-w-[80%] pointer-events-none">
+    <div class="flex items-start leading-none flex-wrap gap-2 pointer-events-auto">
+      <span class="text-sm relative top-2 inline-block mr-8">FILTER</span>
+      {filters.map((f) => (
+        <a
+          href={f.key ? `${base}?category=${f.key}` : base}
+          class:list={[
+            'text-24 800:text-56 mr-6 font-sans',
+            (category ?? null) === f.key && 'italic',
+          ]}
+        >
+          {f.label} ({f.count})
+        </a>
+      ))}
+    </div>
+  </div>
+
+  <div class="grid grid-cols-2 800:grid-cols-4 gap-0 pt-[120px] 800:pt-[200px]">
+    {filtered.map((product: any, i: number) => (
+      <ProductItem
+        product={product}
+        locale={Astro.locals.locale}
+        loading={i < 8 ? 'eager' : 'lazy'}
+      />
+    ))}
+  </div>
+</BaseLayout>

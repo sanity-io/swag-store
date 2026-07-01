@@ -1,0 +1,33 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import {localizedPath} from '@/lib/i18n';
+import {COLLECTIONS_QUERY, getStorefrontContext, storefrontQuery} from '@/lib/shopify/storefront';
+import {getEnv} from '@/lib/env';
+
+const ctx = getStorefrontContext(Astro.locals, getEnv(Astro.locals));
+const data = await storefrontQuery<any>(
+  COLLECTIONS_QUERY,
+  {
+    first: 50,
+    country: Astro.locals.locale.country,
+    language: Astro.locals.locale.language,
+  },
+  ctx,
+);
+const prefix = localizedPath(Astro.locals.locale, '/collections');
+---
+
+<BaseLayout title="Collections" locale={Astro.locals.locale}>
+  <main class="px-4 py-8">
+    <h1 class="text-30 font-sans mb-8">Collections</h1>
+    <ul class="grid grid-cols-2 md:grid-cols-3 gap-6">
+      {data.collections.nodes.map((c: {handle: string; title: string}) => (
+        <li>
+          <a href={prefix + '/' + c.handle} class="underline">
+            {c.title}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </main>
+</BaseLayout>

@@ -1,0 +1,54 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import {createSanityClient} from '@/lib/sanity/client';
+import {getEnv} from '@/lib/env';
+import {HOME_PAGE_QUERY, NESTED_HOME_PRODUCTS_QUERY} from '@/groq/queries';
+import {
+  getStorefrontContext,
+  PRODUCTS_BY_IDS_QUERY,
+  storefrontQuery,
+} from '@/lib/shopify/storefront';
+import ModuleList from '@/components/modules/ModuleList';
+
+const env = getEnv(Astro.locals);
+const preview = Astro.cookies.has('sanity-preview');
+const sanity = createSanityClient(env, preview);
+
+const [home, productRefs] = await Promise.all([
+  sanity.fetch(HOME_PAGE_QUERY),
+  sanity.fetch(NESTED_HOME_PRODUCTS_QUERY),
+]);
+
+const productIds: string[] = (productRefs?.products ?? [])
+  .flatMap((entry: {product?: Array<{productId?: string}>}) =>
+    (entry.product ?? []).map((p) => p.productId),
+  )
+  .filter(Boolean);
+const uniqueIds = [...new Set(productIds)];
+
+let products: any[] = [];
+if (uniqueIds.length > 0) {
+  const ctx = getStorefrontContext(Astro.locals, env);
+  const data = await storefrontQuery<any>(
+    PRODUCTS_BY_IDS_QUERY,
+    {
+      ids: uniqueIds,
+      country: Astro.locals.locale.country,
+      language: Astro.locals.locale.language,
+    },
+    ctx,
+  );
+  products = (data.nodes ?? []).filter(Boolean);
+}
+---
+
+<BaseLayout title="Sanity Market" description="Content Operations for your Body." locale={Astro.locals.locale}>
+  {preview && (
+    <script>
+      import('@sanity/visual-editing').then(({enableVisualEditing}) => {
+        enableVisualEditing({zIndex: 1000});
+      });
+    </script>
+  )}
+  <ModuleList client:load modules={home?.modules ?? []} products={products} />
+</BaseLayout>

@@ -1,4 +1,5 @@
 packages:
   - 'sanity'
   - 'web'
+  - 'apps/storefront'
   - 'functions/*'

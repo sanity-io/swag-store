@@ -1,0 +1,35 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import {localizedPath} from '@/lib/i18n';
+import {getStorefrontContext, POLICIES_QUERY, storefrontQuery} from '@/lib/shopify/storefront';
+import {getEnv} from '@/lib/env';
+
+const ctx = getStorefrontContext(Astro.locals, getEnv(Astro.locals));
+const data = await storefrontQuery<any>(
+  POLICIES_QUERY,
+  {country: Astro.locals.locale.country, language: Astro.locals.locale.language},
+  ctx,
+);
+const policies = [
+  data.shop.privacyPolicy,
+  data.shop.shippingPolicy,
+  data.shop.termsOfService,
+  data.shop.refundPolicy,
+].filter(Boolean);
+const prefix = localizedPath(Astro.locals.locale, '/policies');
+---
+
+<BaseLayout title="Policies" locale={Astro.locals.locale}>
+  <main class="px-4 py-8 max-w-3xl">
+    <h1 class="text-30 font-sans mb-8">Policies</h1>
+    <ul class="space-y-4">
+      {policies.map((policy: {handle: string; title: string}) => (
+        <li>
+          <a href={prefix + '/' + policy.handle} class="underline">
+            {policy.title}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </main>
+</BaseLayout>

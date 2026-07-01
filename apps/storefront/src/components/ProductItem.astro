@@ -1,0 +1,45 @@
+---
+import {localizedPath, type I18nLocale} from '@/lib/i18n';
+import ProductVariantForm from '@/components/cart/ProductVariantForm';
+
+interface Props {
+  product: {
+    id: string;
+    handle: string;
+    title: string;
+    tags?: string[];
+    featuredImage?: {url?: string; altText?: string} | null;
+    options?: any[];
+    selectedOrFirstAvailableVariant?: any;
+  };
+  locale: I18nLocale;
+  loading?: 'eager' | 'lazy';
+}
+
+const {product, locale, loading = 'lazy'} = Astro.props;
+const href = localizedPath(locale, `/products/${product.handle}`);
+const image = product.featuredImage;
+---
+
+<div class="relative group">
+  <a href={href} class="product-item block">
+    {image?.url && (
+      <img
+        alt={image.altText ?? product.title}
+        src={image.url}
+        loading={loading}
+        class="w-full aspect-square object-cover"
+      />
+    )}
+  </a>
+  <div
+    class="absolute bottom-0 opacity-0 z-10 800:group-hover:opacity-100 transition-opacity duration-300 p-2 text-center w-full left-0 right-0"
+  >
+    <ProductVariantForm
+      client:visible
+      productOptions={product.options}
+      selectedVariant={product.selectedOrFirstAvailableVariant}
+      category={product.tags?.[0]}
+    />
+  </div>
+</div>

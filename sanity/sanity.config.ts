@@ -21,6 +21,14 @@ const dataset = process.env.SANITY_STUDIO_DATASET || 'production'
 
 const devOnlyPlugins = [visionTool()]
 
+const storefrontOrigin =
+  process.env.SANITY_STUDIO_STOREFRONT_ORIGIN || 'http://localhost:4321'
+const storefrontOrigins = [
+  'http://localhost:3000',
+  'http://localhost:4321',
+  storefrontOrigin,
+].filter((origin, index, all) => all.indexOf(origin) === index)
+
 export default defineConfig({
   name: 'sanity-hydrogen-ecommerce',
   title: 'Sanity and Shopify',
@@ -51,13 +59,13 @@ export default defineConfig({
     customDocumentActions(),
     presentationTool({
       previewUrl: {
-        initial: 'http://localhost:3000',
+        initial: storefrontOrigin,
         previewMode: {
           enable: '/api/preview',
           disable: '/api/preview',
         },
       },
-      allowOrigins: ['http://localhost:3000'],
+      allowOrigins: storefrontOrigins,
     }),
     media(),
     assist(),

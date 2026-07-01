@@ -1,0 +1,17 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import {createSanityClient} from '@/lib/sanity/client';
+import {getEnv} from '@/lib/env';
+import {PAGE_QUERY} from '@/groq/queries';
+import ModuleList from '@/components/modules/ModuleList';
+
+const {handle} = Astro.params;
+const preview = Astro.cookies.has('sanity-preview');
+const sanity = createSanityClient(getEnv(Astro.locals), preview);
+const page = await sanity.fetch(PAGE_QUERY, {handle});
+if (!page) return Astro.redirect('/404');
+---
+
+<BaseLayout title={page.title} description={page.seo?.description} locale={Astro.locals.locale} fullWidth>
+  <ModuleList client:load modules={page.modules ?? []} />
+</BaseLayout>
