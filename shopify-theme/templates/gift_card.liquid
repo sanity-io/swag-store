@@ -1,0 +1,389 @@
+{% layout none %}
+{% comment %}
+  ---------------------------------------------------------------------------
+  Sanity Market — Gift Card template
+  ---------------------------------------------------------------------------
+  Upload this file to your Shopify theme as:  templates/gift_card.liquid
+  (Online Store → Themes → ⋯ → Edit code → templates → gift_card.liquid)
+
+  It is fully self-contained: the gift-card page renders WITHOUT theme.liquid,
+  so all CSS is inlined here and no theme assets are required.
+
+  Fonts:
+   - "IBM Plex Mono" loads from Google Fonts (exact match to the storefront body).
+   - "Waldenburg" (the display face) loads from the live storefront over CORS.
+     If your storefront doesn't send cross-origin font headers, upload
+     waldenburg-normal.woff2 to Shopify (Settings → Files) and replace the URL
+     in the @font-face below. A system fallback stack is already in place.
+
+  QR code is generated client-side from {{ gift_card.qr_identifier }} using a
+  small CDN library; if it can't load, the QR block simply hides itself.
+  ---------------------------------------------------------------------------
+{% endcomment %}
+<!doctype html>
+<html class="no-js" lang="{{ request.locale.iso_code }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="origin">
+    <meta name="robots" content="noindex, nofollow">
+    <title>{{ shop.name }} — Gift card</title>
+    <link rel="icon" type="image/png" href="//sanity.market/images/favicon.png">
+
+    {{ content_for_header }}
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+      @font-face {
+        font-family: 'Waldenburg';
+        src: url('https://sanity.market/fonts/waldenburg-normal.woff2') format('woff2');
+        font-weight: 400;
+        font-style: normal;
+        font-display: swap;
+      }
+
+      :root {
+        --black: #000;
+        --white: #fff;
+        --yellow: #ffff00;
+        --orange: #ff5500;
+        --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+        --font-sans: 'Waldenburg', 'Helvetica Neue', Arial, sans-serif;
+      }
+
+      * { box-sizing: border-box; }
+
+      html, body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      body {
+        font-family: var(--font-mono);
+        font-size: 14px;
+        line-height: 1.4;
+        color: var(--black);
+        background-color: var(--black);
+        /* Faint 5px grid on black, mirroring the storefront texture */
+        background-image:
+          linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+        background-size: 5px 5px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        padding: 24px;
+      }
+
+      .gc {
+        width: 100%;
+        max-width: 440px;
+        background-color: var(--yellow);
+        /* Yellow grid-bg texture (5px) */
+        background-image:
+          linear-gradient(rgba(0, 0, 0, 0.08) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(0, 0, 0, 0.08) 1px, transparent 1px);
+        background-size: 5px 5px;
+        border: 1px solid var(--black);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      }
+
+      /* Top logo bar */
+      .gc__bar {
+        display: flex;
+        align-items: stretch;
+        height: 40px;
+        border-bottom: 1px solid var(--black);
+      }
+      .gc__logo-mark {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 10px;
+        background-color: var(--yellow);
+        background-image:
+          linear-gradient(rgba(0, 0, 0, 0.08) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(0, 0, 0, 0.08) 1px, transparent 1px);
+        background-size: 5px 5px;
+        border-right: 1px solid var(--black);
+      }
+      .gc__logo-word {
+        display: inline-flex;
+        align-items: center;
+        padding: 0 16px;
+        background-color: var(--black);
+        color: var(--white);
+        font-family: var(--font-sans);
+        font-size: 18px;
+      }
+      .gc__bar-tag {
+        margin-left: auto;
+        display: inline-flex;
+        align-items: center;
+        padding: 0 16px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .gc__body {
+        padding: 28px 24px 24px;
+        text-align: center;
+      }
+
+      .gc__eyebrow {
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin: 0 0 6px;
+      }
+
+      .gc__amount {
+        font-family: var(--font-sans);
+        font-size: 56px;
+        line-height: 1;
+        letter-spacing: -2px;
+        margin: 6px 0 4px;
+      }
+      .gc__amount-sub {
+        margin: 0 0 20px;
+      }
+      .gc__amount-sub s { opacity: 0.6; }
+
+      /* States */
+      .gc__notice {
+        border: 1px solid var(--black);
+        background: var(--black);
+        color: var(--white);
+        padding: 8px 12px;
+        margin: 0 0 18px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      /* Code */
+      .gc__code-label {
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin: 0 0 8px;
+      }
+      .gc__code {
+        display: block;
+        width: 100%;
+        background: var(--white);
+        border: 1px solid var(--black);
+        font-family: var(--font-mono);
+        font-size: 22px;
+        font-weight: 600;
+        letter-spacing: 2px;
+        padding: 14px 12px;
+        word-break: break-all;
+      }
+      .gc__copy {
+        appearance: none;
+        cursor: pointer;
+        width: 100%;
+        border: 1px solid var(--black);
+        border-top: 0;
+        background: var(--black);
+        color: var(--white);
+        font-family: var(--font-mono);
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        padding: 10px 12px;
+        transition: color 0.15s ease;
+      }
+      .gc__copy:hover { color: var(--yellow); }
+
+      /* QR */
+      .gc__qr {
+        margin: 22px auto 4px;
+        width: 148px;
+        height: 148px;
+        background: var(--white);
+        border: 1px solid var(--black);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px;
+      }
+      .gc__qr img, .gc__qr canvas { display: block; width: 100%; height: 100%; }
+      .gc__qr-help { margin: 8px 0 0; }
+
+      /* Actions */
+      .gc__actions { margin-top: 22px; }
+      .gc__btn {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        background: var(--black);
+        color: var(--white);
+        border: 1px solid var(--black);
+        padding: 12px 20px;
+        font-size: 16px;
+        text-transform: capitalize;
+        transition: color 0.15s ease;
+      }
+      .gc__btn span:last-child { font-family: var(--font-sans); font-weight: 700; }
+      .gc__btn:hover { color: var(--yellow); }
+      .gc__wallet {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        margin-top: 10px;
+        padding: 11px 20px;
+        background: var(--white);
+        border: 1px solid var(--black);
+        color: var(--black);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      .gc__wallet:hover { background: #f2f2f2; }
+
+      .gc__expiry { margin: 18px 0 0; }
+
+      .gc__footer {
+        border-top: 1px solid var(--black);
+        padding: 14px 20px;
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .gc__footer a { color: var(--black); text-decoration: underline; }
+
+      @media (max-width: 420px) {
+        .gc__amount { font-size: 44px; }
+        .gc__bar-tag { display: none; }
+      }
+
+      @media print {
+        body { background: #fff; }
+        .gc { box-shadow: none; }
+        .gc__copy, .gc__actions { display: none; }
+      }
+    </style>
+  </head>
+
+  <body>
+    <main class="gc" role="main">
+      <div class="gc__bar">
+        <span class="gc__logo-mark" aria-hidden="true">
+          <svg width="26" height="22" viewBox="0 0 31 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M29.8218 17.0631L28.6996 15.1104L23.2716 18.4163L29.3004 10.7406L30.2119 10.2058L29.9864 9.86699L30.4005 9.33789L28.4981 7.75441L27.6273 8.86399L10.0509 19.1471L16.5494 11.3325L28.6534 4.69782L27.5034 2.47485L20.9107 6.08718L24.1571 2.18556L22.2973 0.546875L14.9908 9.33218L7.73436 13.3118L13.29 5.96727L16.7712 4.1554L15.6657 1.90768L5.52322 7.18724L8.289 3.52733L6.35702 1.98001L0.518555 9.70712L0.609145 9.77944L1.69993 12.0005L8.17253 8.62989L2.27305 16.4274L3.23997 17.202L3.81494 18.3135L10.6296 14.5775L3.12534 23.6026L4.98522 25.2413L5.35868 24.7921L23.462 14.1664L17.4516 21.8212L17.5496 21.903L17.5403 21.9087L18.7864 24.0765L26.7806 19.2061L23.7023 24.1736L25.7656 25.5268L30.6667 17.6188L29.8218 17.0631Z" fill="#0B0B0B"/>
+          </svg>
+        </span>
+        <span class="gc__logo-word">Shop&reg;</span>
+        <span class="gc__bar-tag">Gift Card</span>
+      </div>
+
+      <div class="gc__body">
+        <p class="gc__eyebrow">You've been gifted</p>
+
+        <div class="gc__amount">{{ gift_card.balance | money_without_trailing_zeros }}</div>
+
+        {% if gift_card.balance != gift_card.initial_value %}
+          <p class="gc__amount-sub">
+            Remaining balance &middot; <s>{{ gift_card.initial_value | money }}</s> originally
+          </p>
+        {% else %}
+          <p class="gc__amount-sub">{{ gift_card.currency }} gift card balance</p>
+        {% endif %}
+
+        {% if gift_card.expired or gift_card.enabled == false %}
+          <p class="gc__notice">
+            {% if gift_card.expired %}This gift card has expired{% else %}This gift card is currently disabled{% endif %}
+          </p>
+        {% endif %}
+
+        <p class="gc__code-label">Gift card code</p>
+        <code class="gc__code" id="gc-code">{{ gift_card.code | format_code }}</code>
+        <button class="gc__copy" type="button" id="gc-copy" data-code="{{ gift_card.code | format_code }}">
+          Copy code
+        </button>
+
+        <div class="gc__qr" id="gc-qr" hidden></div>
+        <p class="gc__qr-help" id="gc-qr-help" hidden>Scan at checkout to apply</p>
+
+        <div class="gc__actions">
+          <a class="gc__btn" href="{{ shop.secure_url }}">
+            <span>Shop now</span>
+            <span>redeem &rarr;</span>
+          </a>
+
+          {% if gift_card.pass_url %}
+            <a class="gc__wallet" href="{{ gift_card.pass_url }}">Add to Apple Wallet</a>
+          {% endif %}
+        </div>
+
+        {% if gift_card.expires_on and gift_card.expired == false %}
+          <p class="gc__expiry">Valid until {{ gift_card.expires_on | date: '%B %-d, %Y' }}</p>
+        {% endif %}
+      </div>
+
+      <footer class="gc__footer">
+        <span>{{ shop.name }}</span>
+        {% if shop.email %}<span>Questions? <a href="mailto:{{ shop.email }}">{{ shop.email }}</a></span>{% endif %}
+      </footer>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/gh/davidshimjs/qrcodejs/qrcode.min.js"></script>
+    <script>
+      (function () {
+        // QR code from the gift card's qr_identifier
+        var qrId = {{ gift_card.qr_identifier | json }};
+        var box = document.getElementById('gc-qr');
+        var help = document.getElementById('gc-qr-help');
+        if (qrId && box && window.QRCode) {
+          try {
+            new QRCode(box, {
+              text: qrId,
+              width: 128,
+              height: 128,
+              colorDark: '#000000',
+              colorLight: '#ffffff',
+              correctLevel: QRCode.CorrectLevel.M
+            });
+            box.hidden = false;
+            if (help) help.hidden = false;
+          } catch (e) { /* leave QR hidden on failure */ }
+        }
+
+        // Copy-to-clipboard
+        var copyBtn = document.getElementById('gc-copy');
+        if (copyBtn) {
+          copyBtn.addEventListener('click', function () {
+            var code = copyBtn.getAttribute('data-code') || '';
+            var done = function () {
+              var original = copyBtn.textContent;
+              copyBtn.textContent = 'Copied!';
+              setTimeout(function () { copyBtn.textContent = original; }, 1600);
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(code).then(done).catch(done);
+            } else {
+              var r = document.createRange();
+              r.selectNode(document.getElementById('gc-code'));
+              window.getSelection().removeAllRanges();
+              window.getSelection().addRange(r);
+              try { document.execCommand('copy'); } catch (e) {}
+              window.getSelection().removeAllRanges();
+              done();
+            }
+          });
+        }
+      })();
+    </script>
+
+    {{ 'shopify_common.js' | shopify_asset_url | script_tag }}
+  </body>
+</html>

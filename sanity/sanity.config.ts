@@ -9,6 +9,7 @@ import {colorInput} from '@sanity/color-input'
 import {embeddingsIndexDashboard} from '@sanity/embeddings-index-ui'
 
 import {assist} from '@sanity/assist'
+import {agentContextPlugin} from '@sanity/agent-context/studio'
 import {imageHotspotArrayPlugin} from 'sanity-plugin-hotspot-array'
 import {media, mediaAssetSource} from 'sanity-plugin-media'
 import {customDocumentActions} from './plugins/customDocumentActions'
@@ -69,6 +70,7 @@ export default defineConfig({
     }),
     media(),
     assist(),
+    agentContextPlugin(),
     ...(isDev ? devOnlyPlugins : []),
   ],
 

@@ -1,0 +1,180 @@
+{% comment %}
+  ---------------------------------------------------------------------------
+  Sanity Market — "Gift card created" notification email
+  ---------------------------------------------------------------------------
+  Paste into: Shopify admin → Settings → Notifications → Gift card created →
+  (edit the email body). Replace the entire template with this markup.
+
+  Email-safe by design:
+   - Table-based layout with inline styles (works in Outlook, Gmail, Apple Mail).
+   - No JS, no SVG, no CSS grid/gradients (unsupported in most mail clients).
+   - Custom fonts load only where supported (Apple Mail/iOS); everyone else
+     falls back to a mono / bold-sans stack.
+   - QR is a hosted image (scannable at POS); remove that block if unwanted.
+  ---------------------------------------------------------------------------
+{% endcomment %}
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="color-scheme" content="light only">
+    <meta name="supported-color-schemes" content="light only">
+    <title>{{ shop.name }} gift card</title>
+    <!--[if mso]>
+    <noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript>
+    <![endif]-->
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+      @font-face {
+        font-family: 'Waldenburg';
+        src: url('https://sanity.market/fonts/waldenburg-normal.woff2') format('woff2');
+        font-weight: 400; font-style: normal; font-display: swap;
+      }
+      body { margin: 0 !important; padding: 0 !important; width: 100% !important; }
+      table { border-collapse: collapse !important; }
+      img { border: 0; line-height: 100%; outline: none; text-decoration: none; -ms-interpolation-mode: bicubic; }
+      a { text-decoration: none; }
+      @media only screen and (max-width: 480px) {
+        .gc-card { width: 100% !important; }
+        .gc-amount { font-size: 44px !important; }
+        .gc-pad { padding-left: 18px !important; padding-right: 18px !important; }
+      }
+    </style>
+  </head>
+  <body style="margin:0; padding:0; background-color:#000000;">
+    <!-- Preheader (hidden inbox preview text) -->
+    <div style="display:none; max-height:0; overflow:hidden; mso-hide:all; font-size:1px; line-height:1px; color:#000000; opacity:0;">
+      Your {{ shop.name }} gift card is ready — {{ gift_card.balance | money }} to spend.
+    </div>
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#000000" style="background-color:#000000;">
+      <tr>
+        <td align="center" style="padding:28px 16px;">
+
+          <!-- Card -->
+          <table role="presentation" class="gc-card" width="480" cellpadding="0" cellspacing="0" border="0" style="width:480px; max-width:480px; background-color:#ffff00; border:1px solid #000000;">
+
+            <!-- Logo bar -->
+            <tr>
+              <td bgcolor="#000000" style="background-color:#000000; padding:12px 20px;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td align="left" style="font-family:'Waldenburg','Helvetica Neue',Arial,sans-serif; font-weight:700; font-size:18px; color:#ffffff;">Shop&reg;</td>
+                    <td align="right" style="font-family:'IBM Plex Mono','Courier New',monospace; font-size:12px; letter-spacing:1px; text-transform:uppercase; color:#ffff00;">Gift Card</td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <!-- Body -->
+            <tr>
+              <td class="gc-pad" align="center" style="padding:30px 24px 26px;">
+
+                <p style="margin:0 0 4px; font-family:'IBM Plex Mono','Courier New',monospace; font-size:13px; letter-spacing:1px; text-transform:uppercase; color:#000000;">
+                  {% if gift_card.customer.first_name != blank %}{{ gift_card.customer.first_name }}, you've{% else %}You've{% endif %} been gifted
+                </p>
+
+                <div class="gc-amount" style="font-family:'Waldenburg','Helvetica Neue',Arial,sans-serif; font-weight:700; font-size:56px; line-height:1; letter-spacing:-2px; color:#000000;">
+                  {{ gift_card.balance | money }}
+                </div>
+
+                <p style="margin:8px 0 22px; font-family:'IBM Plex Mono','Courier New',monospace; font-size:13px; color:#000000;">
+                  {{ gift_card.currency }} gift card balance
+                </p>
+
+                {% if gift_card.message != blank %}
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td style="padding:0 0 22px; font-family:'IBM Plex Mono','Courier New',monospace; font-size:14px; line-height:1.5; color:#000000; font-style:italic;">
+                      &ldquo;{{ gift_card.message }}&rdquo;
+                    </td>
+                  </tr>
+                </table>
+                {% endif %}
+
+                <!-- Code -->
+                <p style="margin:0 0 8px; font-family:'IBM Plex Mono','Courier New',monospace; font-size:12px; letter-spacing:1px; text-transform:uppercase; color:#000000;">Gift card code</p>
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td align="center" bgcolor="#ffffff" style="background-color:#ffffff; border:1px solid #000000; padding:14px 12px; font-family:'IBM Plex Mono','Courier New',monospace; font-size:22px; font-weight:600; letter-spacing:2px; color:#000000; word-break:break-all;">
+                      {{ gift_card.code | format_code }}
+                    </td>
+                  </tr>
+                </table>
+
+                <!-- QR (optional — remove this block if you don't want it) -->
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:22px auto 0;">
+                  <tr>
+                    <td align="center" bgcolor="#ffffff" style="background-color:#ffffff; border:1px solid #000000; padding:10px; line-height:0;">
+                      <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=0&data={{ gift_card.qr_identifier | url_encode }}" width="140" height="140" alt="Gift card QR code" style="display:block; width:140px; height:140px;">
+                    </td>
+                  </tr>
+                </table>
+                <p style="margin:8px 0 0; font-family:'IBM Plex Mono','Courier New',monospace; font-size:12px; color:#000000;">Scan in store to redeem</p>
+
+                <!-- Primary CTA -->
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:24px;">
+                  <tr>
+                    <td bgcolor="#000000" style="background-color:#000000; border:1px solid #000000;">
+                      <a href="{{ gift_card.url }}" style="display:block; padding:14px 20px; font-family:'IBM Plex Mono','Courier New',monospace; font-size:16px; color:#ffffff; text-align:center;">
+                        View &amp; redeem gift card &rarr;
+                      </a>
+                    </td>
+                  </tr>
+                </table>
+
+                {% if gift_card.pass_url %}
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:10px;">
+                  <tr>
+                    <td bgcolor="#ffffff" style="background-color:#ffffff; border:1px solid #000000;">
+                      <a href="{{ gift_card.pass_url }}" style="display:block; padding:12px 20px; font-family:'IBM Plex Mono','Courier New',monospace; font-size:13px; letter-spacing:0.5px; text-transform:uppercase; color:#000000; text-align:center;">
+                        Add to Apple Wallet
+                      </a>
+                    </td>
+                  </tr>
+                </table>
+                {% endif %}
+
+                {% if gift_card.expires_on %}
+                <p style="margin:20px 0 0; font-family:'IBM Plex Mono','Courier New',monospace; font-size:12px; color:#000000;">
+                  Valid until {{ gift_card.expires_on | date: '%B %-d, %Y' }}
+                </p>
+                {% endif %}
+
+              </td>
+            </tr>
+
+            <!-- Footer -->
+            <tr>
+              <td style="border-top:1px solid #000000; padding:14px 20px; font-family:'IBM Plex Mono','Courier New',monospace; font-size:12px; color:#000000;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td align="left" style="font-family:'IBM Plex Mono','Courier New',monospace; font-size:12px; color:#000000;">{{ shop.name }}</td>
+                    <td align="right" style="font-family:'IBM Plex Mono','Courier New',monospace; font-size:12px; color:#000000;">
+                      {% if shop.email %}<a href="mailto:{{ shop.email }}" style="color:#000000; text-decoration:underline;">{{ shop.email }}</a>{% endif %}
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+          </table>
+          <!-- /Card -->
+
+          <!-- Sub-footer -->
+          <table role="presentation" width="480" cellpadding="0" cellspacing="0" border="0" class="gc-card" style="width:480px; max-width:480px;">
+            <tr>
+              <td align="center" style="padding:16px 12px 0; font-family:'IBM Plex Mono','Courier New',monospace; font-size:11px; line-height:1.5; color:#888888;">
+                If the button doesn't work, copy this link:<br>
+                <a href="{{ gift_card.url }}" style="color:#888888; text-decoration:underline; word-break:break-all;">{{ gift_card.url }}</a>
+              </td>
+            </tr>
+          </table>
+
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
