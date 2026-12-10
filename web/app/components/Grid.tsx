@@ -69,7 +69,7 @@ export function Grid({items, loading = 'lazy'}: GridProps) {
                 className={clsx(
                   'px-8 py-2 uppercase rounded-[40px] cursor-pointer',
                   {
-                    'bg-brand-orange text-black h-[56px] md:hover:bg-brand-orange/80 md:text-white':
+                    'bg-brand-orange text-black h-[56px] md:hover:bg-brand-orange/80':
                       item.cta?.color === 'orange',
                   },
                 )}
